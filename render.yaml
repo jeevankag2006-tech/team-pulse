@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: team-pulse
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/summary
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0

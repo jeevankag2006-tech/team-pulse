@@ -1,0 +1,20 @@
+const path = require('node:path');
+const express = require('express');
+const {createApi}=require('./api');
+const app=express();
+const api=createApi();
+const PORT=process.env.PORT||3000;
+app.disable('x-powered-by');
+app.use(express.json({limit:'10kb'}));
+app.use(express.static(path.join(__dirname,'public')));
+app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');next();});
+const send=(res,result)=>res.status(result.code).json(result.body);
+app.get('/api/members',(req,res)=>send(res,api.list(req.query)));
+app.patch('/api/members/:id/status',(req,res)=>send(res,api.change(req.params.id,req.body)));
+app.get('/api/summary',(req,res)=>send(res,api.summary()));
+app.get('/api/events',(req,res)=>api.events(res));
+app.use('/api',(req,res)=>res.status(404).json({error:'There is no API route at this address.'}));
+app.use((err,req,res,next)=>{if(res.headersSent)return next(err);const status=err.status||err.statusCode||500;if(status>=500)console.error(err);res.status(status).json({error:status>=500?'Something went wrong on the server.':err.message});});
+const server=app.listen(PORT,()=>console.log(`Team Pulse is running at http://localhost:${PORT}`));
+function shutdown(){api.close();server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),3000).unref();}
+process.once('SIGTERM',shutdown);process.once('SIGINT',shutdown);

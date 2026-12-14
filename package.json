@@ -1,0 +1,20 @@
+{
+  "name": "team-pulse",
+  "version": "1.0.0",
+  "description": "A live team availability board: an Express API with Server-Sent Events and fetch() (Workora practice task)",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node check-api.mjs",
+    "reset": "node reset-data.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
